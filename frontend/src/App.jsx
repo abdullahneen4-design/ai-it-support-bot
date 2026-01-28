@@ -3,15 +3,21 @@ import axios from "axios";
 import "./App.css";
 
 export default function App() {
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState([
+    {
+      role: "bot",
+      content:
+        "👋 Hi! I'm your AI-powered IT Support Assistant. Describe your problem and I'll help you fix it.",
+    },
+  ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
   const sendMessage = async () => {
     if (!input.trim()) return;
 
-    const userMessage = { role: "user", content: input };
-    setMessages((prev) => [...prev, userMessage]);
+    const userMsg = { role: "user", content: input };
+    setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
 
@@ -24,10 +30,10 @@ export default function App() {
         ...prev,
         { role: "bot", content: res.data.answer },
       ]);
-    } catch (err) {
+    } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "bot", content: "❌ Error connecting to AI backend." },
+        { role: "bot", content: "❌ AI backend not responding." },
       ]);
     }
 
@@ -35,32 +41,32 @@ export default function App() {
   };
 
   return (
-    <div className="chat-app">
-      <div className="chat-box">
-        <div className="chat-header">🤖 IT Support AI Assistant</div>
+    <div className="app">
+      <div className="chat-container">
+        <header className="chat-header">
+          🤖 IT Support AI Assistant
+          <span>Instant troubleshooting & guidance</span>
+        </header>
 
-        <div className="chat-messages">
+        <main className="chat-body">
           {messages.map((msg, i) => (
-            <div
-              key={i}
-              className={`message ${msg.role === "user" ? "user" : "bot"}`}
-            >
+            <div key={i} className={`bubble ${msg.role}`}>
               {msg.content}
             </div>
           ))}
 
-          {loading && <div className="message bot">Thinking...</div>}
-        </div>
+          {loading && <div className="bubble bot">Thinking...</div>}
+        </main>
 
-        <div className="chat-input">
+        <footer className="chat-input">
           <input
+            placeholder="Describe your IT problem..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-            placeholder="Describe your IT problem..."
           />
           <button onClick={sendMessage}>Send</button>
-        </div>
+        </footer>
       </div>
     </div>
   );
